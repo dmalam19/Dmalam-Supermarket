@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>Dlimans Supermarket POS</title>
+<style>
+:root{--primary:#172554;--secondary:#2563eb;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#64748b;--line:#dbe3ef;--danger:#dc2626;--ok:#16a34a;--shadow:0 8px 30px #0f172a12}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.loginbox{width:min(410px,100%);background:var(--card);padding:28px;border-radius:24px;box-shadow:0 25px 70px #0005}.brand{text-align:center;font-size:25px;font-weight:800;margin-bottom:18px}.logo{width:72px;height:72px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:var(--secondary);color:#fff;font-size:32px}
+.field{margin:9px 0}.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.primary{background:var(--secondary);color:#fff;padding:11px 15px;border-radius:10px;font-weight:700}.danger{background:var(--danger);color:#fff;padding:9px 12px;border-radius:9px}.ghost{background:transparent;border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:9px}.ok{background:var(--ok);color:#fff;padding:9px 12px;border-radius:9px}
+.app{display:none;min-height:100vh}.top{height:60px;background:var(--primary);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;position:sticky;top:0;z-index:20}.top .title{font-weight:800}.top .spacer{flex:1}.top button{background:#ffffff18;color:#fff;padding:9px;border-radius:9px}.layout{display:flex;min-height:calc(100vh - 60px)}.side{width:245px;background:var(--card);border-right:1px solid var(--line);padding:12px;overflow-y:auto;position:sticky;top:60px;height:calc(100vh - 60px)}.nav{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:11px;border-radius:10px;background:transparent;color:var(--text);margin:3px 0}.nav:hover,.nav.active{background:color-mix(in srgb,var(--secondary) 12%,transparent);color:var(--secondary)}.content{flex:1;padding:18px;min-width:0}.page{display:none}.page.active{display:block}.heading{display:flex;align-items:center;gap:10px;margin-bottom:15px}.heading h2{margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:var(--shadow)}.stat .num{font-size:24px;font-weight:800;margin-top:6px}.muted{color:var(--muted);font-size:13px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.toolbar input,.toolbar select{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text)}table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:color-mix(in srgb,var(--primary) 8%,var(--card))}.scroll{overflow:auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.posgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.product{cursor:pointer}.product img{width:100%;height:105px;object-fit:cover;border-radius:10px;background:#eef2f7}.product .pname{font-weight:700;margin-top:7px}.product .price{color:var(--secondary);font-weight:800}.cartrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.cartrow .grow{flex:1}.qty{display:flex;align-items:center;gap:5px}.qty button{width:28px;height:28px;border-radius:7px;background:#eef2f7}.total{font-size:23px;font-weight:900}.badge{display:inline-block;padding:4px 7px;border-radius:999px;background:#e2e8f0;font-size:11px}.low{color:#b45309}.voice{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--secondary);color:#fff;font-size:24px;box-shadow:0 12px 30px #0004;z-index:50}.voice.listening{animation:blink .8s infinite}.wallpaper{position:fixed;inset:0;pointer-events:none;opacity:.04;background-size:cover;background-position:center;z-index:-1}@keyframes blink{50%{transform:scale(1.12);opacity:.55}}
+@media(max-width:800px){.side{width:78px;padding:8px}.nav span{display:none}.nav{justify-content:center;font-size:20px}.posgrid,.two{grid-template-columns:1fr}.content{padding:12px}.top .title{font-size:14px}}
+@media(min-width:801px){.mobile-menu{display:none}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
+<body>
+<div id="wallpaper" class="wallpaper"></div>
+
+<section id="login" class="login">
+  <div class="loginbox">
+    <div class="logo">D</div><div class="brand">DLIMANS SUPERMARKET</div>
+    <div class="field"><label>Username</label><input id="loginUser" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+    <label class="muted"><input id="remember" type="checkbox"> Remember Login</label>
+    <button class="primary" style="width:100%;margin-top:12px" onclick="login()">Login</button>
+    <div id="loginMsg" class="muted" style="margin-top:10px;text-align:center"></div>
+  </div>
+</section>
+
+<section id="app" class="app">
+<header class="top">
+  <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+  <button onclick="goBack()">⬅️</button>
+  <div class="title">Dlimans Supermarket</div><div class="spacer"></div>
+  <span id="userBadge"></span><button onclick="logout()">Logout</button>
+</header>
+<div class="layout">
+<aside id="sidebar" class="side">
+  <button class="nav" data-page="dashboard" onclick="showPage('dashboard')">🏠 <span>Dashboard</span></button>
+  <button class="nav" data-page="pos" onclick="showPage('pos')">🛒 <span>New Sale</span></button>
+  <button class="nav" data-page="products" onclick="showPage('products')">📦 <span>Products</span></button>
+  <button class="nav" data-page="inventory" onclick="showPage('inventory')">📋 <span>Inventory</span></button>
+  <button class="nav" data-page="sales" onclick="showPage('sales')">💰 <span>Sales</span></button>
+  <button class="nav" data-page="customers" onclick="showPage('customers')">👥 <span>Customers</span></button>
+  <button class="nav" data-page="expenses" onclick="showPage('expenses')">💸 <span>Expenses</span></button>
+  <button class="nav" data-page="reports" onclick="showPage('reports')">📊 <span>Reports</span></button>
+  <button class="nav" data-page="calculator" onclick="showPage('calculator')">🧮 <span>Calculator</span></button>
+  <button class="nav" data-page="settings" onclick="showPage('settings')">⚙️ <span>Settings</span></button>
+  <button class="nav" data-page="users" onclick="showPage('users')">👤 <span>User Management</span></button>
+  <button class="nav" data-page="essentials" onclick="showPage('essentials')">🧰 <span>Essentials</span></button>
+</aside>
+
+<main class="content">
+<section id="dashboard" class="page">
+<div class="heading"><h2>Dashboard</h2></div>
+<div class="grid">
+<div class="card stat"><div class="muted">Total Sales</div><div id="dSales" class="num">₦0</div></div>
+<div class="card stat"><div class="muted">Profit</div><div id="dProfit" class="num">₦0</div></div>
+<div class="card stat"><div class="muted">Due</div><div id="dDue" class="num">₦0</div></div>
+<div class="card stat"><div class="muted">Products</div><div id="dProducts" class="num">0</div></div>
+<div class="card stat"><div class="muted">Stock</div><div id="dStock" class="num">0</div></div>
+<div class="card stat"><div class="muted">Expenses</div><div id="dExpenses" class="num">₦0</div></div>
+</div>
+<div class="card" style="margin-top:14px"><b>Sales — Last 30 Days</b><canvas id="chart" height="160"></canvas></div>
+<div class="grid" style="margin-top:14px"><div class="card"><b>Low Stock</b><div id="lowStock"></div></div><div class="card"><b>Recent Sales</b><div id="recentSales"></div></div></div>
+</section>
+
+<section id="pos" class="page">
+<div class="heading"><h2>POS / New Sale</h2></div>
+<div class="posgrid">
+<div class="card"><div class="toolbar"><input id="posSearch" placeholder="Search product / SKU / barcode" oninput="renderPOS()"><button class="ghost" onclick="startVoice()">🎙️ Voice</button>
+<button class="ghost" onclick="voiceTest()">Test Voice</button></div><div id="posProducts" class="products-grid"></div></div>
+<div class="card"><b>Current Cart</b><div id="cart"></div>
+<div class="field"><label>Customer</label><select id="saleCustomer"></select></div>
+<div class="field"><label>Customer Note</label><textarea id="saleNote" rows="2"></textarea></div>
+<div class="two"><div class="field"><label>Payment</label><select id="payment"><option>Cash</option><option>Card</option><option>POS</option></select></div><div class="field"><label>Paid</label><input id="paid" type="number" min="0" value="0" oninput="renderCart()"></div></div>
+<div class="muted">Due: <b id="due">₦0</b></div><div class="total" id="cartTotal">₦0</div>
+<button class="primary" style="width:100%;margin-top:10px" onclick="completeSale()">Complete Sale & Receipt</button>
+<button class="ghost" style="width:100%;margin-top:7px" onclick="clearCart()">Clear Cart</button>
+</div></div>
+</section>
+
+<section id="products" class="page">
+<div class="heading"><h2>Products</h2><button class="primary" onclick="openProduct()">+ Add Product</button></div>
+<div class="toolbar"><input id="productSearch" placeholder="Search..." oninput="renderProducts()"></div>
+<div class="scroll"><table><thead><tr><th>Image</th><th>Product</th><th>SKU</th><th>Cost</th><th>Sell</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+</section>
+
+<section id="inventory" class="page">
+<div class="heading"><h2>Inventory</h2></div><div class="scroll"><table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Low Level</th><th>Adjustment</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+</section>
+
+<section id="sales" class="page">
+<div class="heading"><h2>Sales</h2></div><div class="toolbar"><input id="salesSearch" placeholder="Search invoice/customer..." oninput="renderSales()"></div>
+<div class="scroll"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Payment</th><th>Action</th></tr></thead><tbody id="salesRows"></tbody></table></div>
+</section>
+
+<section id="customers" class="page">
+<div class="heading"><h2>Customers</h2><button class="primary" onclick="addCustomer()">+ Customer</button></div>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th>Due</th><th>Note</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</section>
+
+<section id="expenses" class="page">
+<div class="heading"><h2>Expenses</h2></div>
+<div class="card"><div class="two"><div class="field"><label>Description</label><input id="expDesc"></div><div class="field"><label>Amount</label><input id="expAmount" type="number"></div></div><button class="primary" onclick="addExpense()">Add Expense</button></div>
+<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+</section>
+
+<section id="reports" class="page">
+<div class="heading"><h2>Reports</h2></div><div id="reportCards" class="grid"></div><div class="card" style="margin-top:14px"><b>Profit & Loss</b><div id="profitLoss" style="margin-top:10px"></div></div>
+</section>
+
+<section id="calculator" class="page">
+<div class="heading"><h2>Calculator</h2></div><div class="card" style="max-width:360px"><input id="calc" style="width:100%;padding:14px;font-size:24px;text-align:right" readonly><div class="grid" style="margin-top:10px" id="calcBtns"></div></div>
+</section>
+
+<section id="settings" class="page">
+<div class="heading"><h2>Settings / Customize</h2></div>
+<div class="two">
+<div class="card"><b>Business Settings</b>
+<div class="field"><label>Business Name</label><input id="bizName"></div><div class="field"><label>Phone</label><input id="bizPhone"></div><div class="field"><label>Address</label><input id="bizAddress"></div><div class="field"><label>Receipt Thank-you</label><input id="thankYou"></div><button class="primary" onclick="saveSettings()">Save</button></div>
+<div class="card"><b>Themes</b><div class="toolbar" id="themes"></div><div class="field"><label>Wallpaper URL</label><input id="wallUrl" placeholder="Optional image URL"></div><button class="ghost" onclick="saveWallpaper()">Save Wallpaper</button><div style="margin-top:12px"><label><input id="blinkTheme" type="checkbox" onchange="toggleBlink(this.checked)"> Blinking Theme</label></div></div>
+</div>
+<div class="card" style="margin-top:14px"><b>Backup & Restore</b><div class="toolbar" style="margin-top:10px"><button class="primary" onclick="backup()">Download Backup</button><input id="restoreFile" type="file" accept=".json" onchange="restore(event)"></div></div>
+</section>
+
+<section id="essentials" class="page">
+<div class="heading"><h2>Essentials</h2></div>
+<div class="grid">
+<div class="card"><b>Purchase</b><p class="muted">Purchase list, add purchase, total purchase and purchase due.</p><button class="ghost" onclick="alert('Purchase module ready for expansion in this single-file build.')">Open</button></div>
+<div class="card"><b>Profit & Loss</b><p class="muted">Sales, gross profit, expenses and net profit.</p><button class="ghost" onclick="showPage('reports')">Open Reports</button></div>
+<div class="card"><b>Stock Adjustment</b><p class="muted">Increase or decrease product stock.</p><button class="ghost" onclick="showPage('inventory')">Open Inventory</button></div>
+<div class="card"><b>Invoice Settings</b><p class="muted">Receipt size, business information and thank-you message.</p><button class="ghost" onclick="showPage('settings')">Open Settings</button></div>
+<div class="card"><b>Barcode Settings</b><p class="muted">Use SKU/barcode fields for product search and sales.</p><button class="ghost" onclick="showPage('products')">Open Products</button></div>
+<div class="card"><b>Backup</b><p class="muted">Save or restore all offline data.</p><button class="ghost" onclick="backup()">Download Backup</button></div>
+</div>
+</section>
+
+<section id="users" class="page">
+<div class="heading"><h2>User Management</h2><button class="primary" onclick="addUser()">+ User</button></div>
+<div class="scroll"><table><thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div>
+</section>
+</main></div>
+<button class="voice" onclick="startVoice()" title="Voice Control">🎙️</button>
+<div id="voiceHelp" style="position:fixed;right:20px;bottom:84px;z-index:49;background:var(--card);border:1px solid var(--line);padding:8px 11px;border-radius:10px;box-shadow:var(--shadow);font-size:11px;max-width:220px">
+🎙️ Say: <b>Dashboard</b>, <b>Sales</b>, <b>Products</b>, <b>POS</b>, <b>Back</b>
+</div>
+</section>
+
+<script>
+const KEY='dlimans_pos_v3';
+const defaults={
+products:[
+{id:1,name:'Rice 50kg',sku:'RICE50',cost:50000,sell:60000,stock:20,low:5,img:''},
+{id:2,name:'Cooking Oil',sku:'OIL5',cost:8000,sell:10000,stock:30,low:5,img:''},
+{id:3,name:'Milo',sku:'MILO',cost:2500,sell:3200,stock:40,low:8,img:''},
+{id:4,name:'Bottled Water',sku:'WATER',cost:150,sell:250,stock:100,low:20,img:''},
+{id:5,name:'Detergent',sku:'DET',cost:1200,sell:1600,stock:25,low:5,img:''}],
+sales:[],customers:[],expenses:[],
+users:[{username:'admin',password:'admin123',role:'Admin'},{username:'cashier',password:'1234',role:'Cashier'}],
+settings:{name:'Dlimans Supermarket',phone:'08063756515',address:'',thank:'Thank you for shopping with us!',theme:'blue',wall:''}
+};
+let db=load(), currentUser=null, cart=[], history=[], currentPage='dashboard';
+
+function load(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'),{settings:Object.assign({},defaults.settings,(JSON.parse(localStorage.getItem(KEY)||'{}').settings||{}))})}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function money(n){return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function today(){return new Date().toISOString().slice(0,10)}
+function login(){
+ let u=loginUser.value.trim(),p=loginPass.value, user=db.users.find(x=>x.username===u&&x.password===p);
+ if(!user){loginMsg.textContent='Invalid username or password';return}
+ currentUser=user; localStorage.setItem('dlimans_session',remember.checked?u:'');
+ document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
+ userBadge.textContent=user.username+' ('+user.role+')';applySettings();showPage('dashboard');
+}
+function autoLogin(){let u=localStorage.getItem('dlimans_session');if(u){let x=db.users.find(a=>a.username===u);if(x){currentUser=x;document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';userBadge.textContent=x.username+' ('+x.role+')';applySettings();showPage('dashboard')}}}
+function logout(){localStorage.removeItem('dlimans_session');location.reload()}
+function showPage(id,push=true){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===id));currentPage=id;if(push)history.pushState({page:id},'', '#'+id);renderAll()}
+function goBack(){if(history.length>1){history.back()}else showPage('dashboard')}
+window.onpopstate=e=>{showPage(e.state?.page||'dashboard',false)}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('hidden')}
+
+function renderAll(){renderDashboard();renderPOS();renderProducts();renderInventory();renderSales();renderCustomers();renderExpenses();renderReports();renderUsers();renderCalculator();renderSettings()}
+function renderDashboard(){
+ let sales=db.sales.reduce((a,s)=>a+s.total,0),profit=db.sales.reduce((a,s)=>a+s.profit,0),due=db.sales.reduce((a,s)=>a+s.due,0),stock=db.products.reduce((a,p)=>a+p.stock,0),exp=db.expenses.reduce((a,e)=>a+e.amount,0);
+ dSales.textContent=money(sales);dProfit.textContent=money(profit-exp);dDue.textContent=money(due);dProducts.textContent=db.products.length;dStock.textContent=stock;dExpenses.textContent=money(exp);
+ lowStock.innerHTML=db.products.filter(p=>p.stock<=p.low).map(p=>`<div>${p.name} <b class="low">${p.stock}</b></div>`).join('')||'<span class="muted">No low stock</span>';
+ recentSales.innerHTML=db.sales.slice(-5).reverse().map(s=>`<div>${s.invoice} — ${money(s.total)}</div>`).join('')||'<span class="muted">No sales</span>';
+ drawChart();
+}
+function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d'),w=c.clientWidth||600,h=160,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let vals=[];for(let i=29;i>=0;i--){let d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);vals.push(db.sales.filter(s=>s.date.slice(0,10)===d).reduce((a,s)=>a+s.total,0))}let max=Math.max(...vals,1);ctx.beginPath();vals.forEach((v,i)=>{let x=i*(w/29),y=h-15-(v/max)*(h-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--secondary');ctx.lineWidth=3;ctx.stroke()}
+function renderPOS(){let q=(posSearch?.value||'').toLowerCase();posProducts.innerHTML=db.products.filter(p=>(p.name+' '+p.sku).toLowerCase().includes(q)).map(p=>`<div class="card product" onclick="addCart(${p.id})">${p.img?`<img src="${p.img}">`:'<div style="height:105px;display:grid;place-items:center;background:#eef2f7;border-radius:10px;font-size:35px">📦</div>'}<div class="pname">${p.name}</div><div class="price">${money(p.sell)}</div><div class="muted">Stock: ${p.stock}</div></div>`).join('');saleCustomer.innerHTML='<option value="">Walk-in Customer</option>'+db.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');renderCart()}
+function addCart(id){let p=db.products.find(x=>x.id===id);if(!p||p.stock<1)return alert('Out of stock');let x=cart.find(a=>a.id===id);if(x){if(x.qty<p.stock)x.qty++;}else cart.push({id:p.id,qty:1});renderCart()}
+function renderCart(){let total=cart.reduce((a,x)=>{let p=db.products.find(p=>p.id===x.id);return a+p.sell*x.qty},0);cart.innerHTML=cart.map(x=>{let p=db.products.find(p=>p.id===x.id);return `<div class="cartrow"><div class="grow"><b>${p.name}</b><div>${money(p.sell)} × ${x.qty}</div></div><div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${x.id},1)">+</button></div><button class="danger" onclick="removeCart(${x.id})">×</button></div>`}).join('')||'<div class="muted" style="padding:20px 0">Cart is empty</div>';cartTotal.textContent=money(total);let paid=Number(document.getElementById('paid')?.value||0);due.textContent=money(Math.max(0,total-paid))}
+function changeQty(id,n){let x=cart.find(a=>a.id===id),p=db.products.find(a=>a.id===id);if(!x)return;x.qty+=n;if(x.qty<1)cart=cart.filter(a=>a.id!==id);if(x.qty>p.stock)x.qty=p.stock;renderCart()}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);renderCart()}function clearCart(){cart=[];renderCart()}
+function completeSale(){if(!cart.length)return alert('Cart is empty');let total=cart.reduce((a,x)=>a+db.products.find(p=>p.id===x.id).sell*x.qty,0),paid=Number(document.getElementById('paid').value||0),customerId=saleCustomer.value||'',customer=db.customers.find(c=>String(c.id)===String(customerId));let profit=cart.reduce((a,x)=>{let p=db.products.find(p=>p.id===x.id);return a+(p.sell-p.cost)*x.qty},0),s={id:Date.now(),invoice:'INV-'+Date.now().toString().slice(-8),date:new Date().toISOString(),customer:customer?.name||'Walk-in Customer',customerId,total,paid,due:Math.max(0,total-paid),payment:payment.value,profit,items:cart.map(x=>({...x})) ,note:saleNote.value};cart.forEach(x=>{let p=db.products.find(p=>p.id===x.id);p.stock-=x.qty});db.sales.push(s);save();printReceipt(s);clearCart();paid.value=0;saleNote.value='';renderAll()}
+function printReceipt(s){let w=open('','_blank');if(!w)return;w.document.write(`<html><head><title>${s.invoice}</title><style>body{font-family:Arial;width:80mm;margin:auto}h2{text-align:center}hr{border:0;border-top:1px dashed #000}table{width:100%}td:last-child{text-align:right}.total{font-size:20px;font-weight:bold}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head><body><h2>${db.settings.name}</h2><div style="text-align:center">${db.settings.address}<br>${db.settings.phone}</div><hr><b>${s.invoice}</b><br>${new Date(s.date).toLocaleString()}<br>Customer: ${s.customer}<hr><table>${s.items.map(x=>{let p=db.products.find(p=>p.id===x.id);return `<tr><td>${p.name} × ${x.qty}</td><td>${money(p.sell*x.qty)}</td></tr>`}).join('')}</table><hr><div class="total">TOTAL: ${money(s.total)}</div>Paid: ${money(s.paid)}<br>Due: ${money(s.due)}<br>Payment: ${s.payment}<hr>${s.note?`Note: ${s.note}<br>`:''}<b>${db.settings.thank}</b><script>setTimeout(()=>print(),300)<\/script><script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script></body></html>`);w.document.close()}
+
+function renderProducts(){let q=(productSearch?.value||'').toLowerCase();productRows.innerHTML=db.products.filter(p=>(p.name+' '+p.sku).toLowerCase().includes(q)).map(p=>`<tr><td>${p.img?`<img src="${p.img}" style="width:45px;height:45px;object-fit:cover;border-radius:7px">`:'📦'}</td><td>${p.name}</td><td>${p.sku}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td>${p.stock}</td><td><button class="ghost" onclick="openProduct(${p.id})">Edit</button> <button class="danger" onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join('')}
+function openProduct(id){let p=id?db.products.find(x=>x.id===id):null;let name=prompt('Product name',p?.name||'');if(!name)return;let sku=prompt('SKU / Barcode',p?.sku||'');let cost=Number(prompt('Cost price',p?.cost||0));let sell=Number(prompt('Selling price',p?.sell||0));let stock=Number(prompt('Stock',p?.stock||0));let low=Number(prompt('Low stock level',p?.low||5));let img=prompt('Product image URL (optional)',p?.img||'');if(p)Object.assign(p,{name,sku,cost,sell,stock,low,img});else db.products.push({id:Date.now(),name,sku,cost,sell,stock,low,img});save();renderAll()}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;db.products=db.products.filter(p=>p.id!==id);save();renderAll()}
+function renderInventory(){inventoryRows.innerHTML=db.products.map(p=>`<tr><td>${p.name}</td><td>${p.sku}</td><td>${p.stock}</td><td>${p.low}</td><td><button class="ghost" onclick="adjustStock(${p.id})">Adjust</button></td></tr>`).join('')}
+function adjustStock(id){let p=db.products.find(x=>x.id===id),n=Number(prompt('New stock quantity',p.stock));if(Number.isFinite(n)){p.stock=Math.max(0,n);save();renderAll()}}
+function renderSales(){let q=(salesSearch?.value||'').toLowerCase();salesRows.innerHTML=db.sales.slice().reverse().filter(s=>(s.invoice+' '+s.customer).toLowerCase().includes(q)).map(s=>`<tr><td>${s.invoice}</td><td>${new Date(s.date).toLocaleString()}</td><td>${s.customer}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td>${s.payment}</td><td><button class="ghost" onclick="editSale(${s.id})">Edit</button> <button class="danger" onclick="deleteSale(${s.id})">Delete</button></td></tr>`).join('')}
+function deleteSale(id){if(currentUser.role!=='Admin')return alert('Admin only');let s=db.sales.find(x=>x.id===id);if(!s||!confirm('Delete sale permanently?'))return;s.items.forEach(x=>{let p=db.products.find(p=>p.id===x.id);if(p)p.stock+=x.qty});db.sales=db.sales.filter(x=>x.id!==id);save();renderAll()}
+function editSale(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let paid=Number(prompt('Paid amount',s.paid));if(Number.isFinite(paid)){s.paid=paid;s.due=Math.max(0,s.total-paid);save();renderAll()}}
+function addCustomer(){let name=prompt('Customer name');if(!name)return;let phone=prompt('Phone','');let note=prompt('Note','');db.customers.push({id:Date.now(),name,phone,note});save();renderAll()}
+function renderCustomers(){customerRows.innerHTML=db.customers.map(c=>{let due=db.sales.filter(s=>s.customerId==c.id).reduce((a,s)=>a+s.due,0);return `<tr><td>${c.name}</td><td>${c.phone}</td><td>${money(due)}</td><td>${c.note||''}</td><td><button class="danger" onclick="deleteCustomer(${c.id})">Delete</button></td></tr>`}).join('')}
+function deleteCustomer(id){if(confirm('Delete customer?')){db.customers=db.customers.filter(c=>c.id!==id);save();renderAll()}}
+function addExpense(){let d=expDesc.value,a=Number(expAmount.value);if(!d||!a)return;db.expenses.push({id:Date.now(),date:new Date().toISOString(),desc:d,amount:a});expDesc.value='';expAmount.value='';save();renderAll()}
+function renderExpenses(){expenseRows.innerHTML=db.expenses.slice().reverse().map(e=>`<tr><td>${new Date(e.date).toLocaleDateString()}</td><td>${e.desc}</td><td>${money(e.amount)}</td><td><button class="danger" onclick="deleteExpense(${e.id})">Delete</button></td></tr>`).join('')}
+function deleteExpense(id){if(confirm('Delete expense?')){db.expenses=db.expenses.filter(e=>e.id!==id);save();renderAll()}}
+function renderReports(){let sales=db.sales.reduce((a,s)=>a+s.total,0),profit=db.sales.reduce((a,s)=>a+s.profit,0),exp=db.expenses.reduce((a,e)=>a+e.amount,0),duev=db.sales.reduce((a,s)=>a+s.due,0);reportCards.innerHTML=[['Sales',sales],['Gross Profit',profit],['Expenses',exp],['Net Profit',profit-exp],['Due',duev]].map(x=>`<div class="card stat"><div class="muted">${x[0]}</div><div class="num">${money(x[1])}</div></div>`).join('');profitLoss.innerHTML=`Sales: <b>${money(sales)}</b><br>Gross Profit: <b>${money(profit)}</b><br>Expenses: <b>${money(exp)}</b><br>Net Profit: <b>${money(profit-exp)}</b>`}
+function renderUsers(){let admin=currentUser?.role==='Admin';userRows.innerHTML=db.users.map(u=>`<tr><td>${u.username}</td><td>${u.role}</td><td>${admin?`<button class="ghost" onclick="editUser('${u.username}')">Edit</button> <button class="danger" onclick="deleteUser('${u.username}')">Delete</button>`:'-'}</td></tr>`).join('')}
+function addUser(){if(currentUser.role!=='Admin')return alert('Admin only');let u=prompt('Username');if(!u)return;let p=prompt('Password');let r=prompt('Role: Admin or Cashier','Cashier');if(db.users.some(x=>x.username===u))return alert('Username exists');db.users.push({username:u,password:p,role:r});save();renderUsers()}
+function editUser(u){let x=db.users.find(a=>a.username===u),p=prompt('New password',x.password);if(p){x.password=p;save();renderUsers()}}
+function deleteUser(u){if(u==='admin')return alert('Cannot delete main admin');if(confirm('Delete user?')){db.users=db.users.filter(x=>x.username!==u);save();renderUsers()}}
+function renderCalculator(){let bs=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','='];calcBtns.innerHTML=bs.map(b=>`<button class="ghost" style="padding:14px" onclick="calcKey('${b}')">${b}</button>`).join('')}
+function calcKey(k){if(k==='C')calc.value='';else if(k==='='){try{calc.value=Function('return '+calc.value.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-'))()}catch(e){calc.value='Error'}}else calc.value+=k}
+function renderSettings(){bizName.value=db.settings.name;bizPhone.value=db.settings.phone;bizAddress.value=db.settings.address;thankYou.value=db.settings.thank;wallUrl.value=db.settings.wall;themes.innerHTML=[['blue','#172554','#2563eb'],['green','#064e3b','#16a34a'],['maroon','#4c0519','#be123c'],['purple','#3b0764','#9333ea'],['gold','#713f12','#ca8a04'],['yellow','#422006','#eab308'],['chocolate','#3b2417','#92400e'],['sea','#134e4a','#0d9488'],['black','#050505','#374151'],['light','#e8eef7','#2563eb']].map(t=>`<button class="ghost" onclick="setTheme('${t[0]}','${t[1]}','${t[2]}')">${t[0]}</button>`).join('')}
+function saveSettings(){db.settings.name=bizName.value;db.settings.phone=bizPhone.value;db.settings.address=bizAddress.value;db.settings.thank=thankYou.value;save();applySettings();alert('Settings saved')}
+function setTheme(n,p,s){db.settings.theme=n;save();document.documentElement.style.setProperty('--primary',p);document.documentElement.style.setProperty('--secondary',s);drawChart()}
+function applySettings(){let map={blue:['#172554','#2563eb'],green:['#064e3b','#16a34a'],maroon:['#4c0519','#be123c'],purple:['#3b0764','#9333ea'],gold:['#713f12','#ca8a04'],yellow:['#422006','#eab308'],chocolate:['#3b2417','#92400e'],sea:['#134e4a','#0d9488'],black:['#050505','#374151'],light:['#e8eef7','#2563eb']};let t=map[db.settings.theme]||map.blue;document.documentElement.style.setProperty('--primary',t[0]);document.documentElement.style.setProperty('--secondary',t[1]);if(db.settings.wall)wallpaper.style.backgroundImage=`url("${db.settings.wall}")`}
+function saveWallpaper(){db.settings.wall=wallUrl.value;save();applySettings()}
+function toggleBlink(on){document.querySelector('.top').style.animation=on?'blink .8s infinite':''}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Dlimans_POS_Backup.json';a.click()}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();renderAll();applySettings();alert('Backup restored')}catch(x){alert('Invalid backup')}};r.readAsText(f)}
+function openProductImage(){}
+
+function normalizeVoice(t){
+ t=(t||'').toLowerCase().trim()
+ .replace(/[.,!?;:]/g,' ')
+ .replace(/\s+/g,' ');
+ return t;
+}
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+   const typed=prompt('Voice recognition is not available here. Type the command instead, e.g. Dashboard, Sales, Products:');
+   if(typed) handleVoice(typed);
+   return;
+ }
+ const btn=document.querySelector('.voice');
+ const r=new SR();
+ r.lang='en-NG';
+ r.continuous=false;
+ r.interimResults=false;
+ r.maxAlternatives=5;
+ btn.classList.add('listening');
+ btn.textContent='🔴';
+ r.onstart=()=>{btn.title='Listening... Speak now';};
+ r.onresult=e=>{
+   let best='';
+   for(let i=0;i<e.results[0].length;i++){
+     let x=e.results[0][i].transcript;
+     if(x.length>best.length)best=x;
+   }
+   btn.classList.remove('listening');btn.textContent='🎙️';
+   handleVoice(best);
+ };
+ r.onerror=e=>{
+   btn.classList.remove('listening');btn.textContent='🎙️';
+   if(e.error==='not-allowed'||e.error==='service-not-allowed')
+     alert('Microphone permission was denied. Allow microphone permission for Chrome/browser, then try again.');
+   else if(e.error==='network')
+     alert('Speech recognition service needs an internet connection in this browser. The POS data itself remains offline.');
+ };
+ r.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙️';};
+ try{r.start()}catch(e){btn.classList.remove('listening');btn.textContent='🎙️';}
+}
+function handleVoice(raw){
+ const t=normalizeVoice(raw);
+ if(!t)return;
+ const commands=[
+  [/^(dashboard|dash board|bude dashboard|open dashboard|je dashboard|dashboard bude|dashboard a bude)$/,'dashboard'],
+  [/(new sale|new sales|pos|bude pos|bude sale|sayarwa|sabon saye|sabon sale)/,'pos'],
+  [/(products|product|bude product|bude products|kayayyaki|kaya)/,'products'],
+  [/(inventory|stock|bude inventory|bude stock|haja)/,'inventory'],
+  [/(sales|sale history|bude sales|jerin sales|jerin saye)/,'sales'],
+  [/(customer|customers|bude customer|bude customers|kwastomomi)/,'customers'],
+  [/(expense|expenses|bude expense|bude expenses|kudi kashe)/,'expenses'],
+  [/(report|reports|bude report|bude reports|rahoto)/,'reports'],
+  [/(calculator|calculate|lissafi|calculator bude)/,'calculator'],
+  [/(setting|settings|bude setting|bude settings|saituna)/,'settings'],
+  [/(user|users|user management|bude users|masu amfani)/,'users']
+ ];
+ for(const [re,page] of commands) if(re.test(t)){showPage(page);return;}
+ if(/^(main menu|home|gida|menu)$/.test(t)){showPage('dashboard');return;}
+ if(/^(back|go back|koma baya|komawa baya)$/.test(t)){goBack();return;}
+ if(/(clear cart|share cart|empty cart|goge cart|goge kwandon|share kwando)/.test(t)){clearCart();return;}
+ if(/(logout|log out|fita)/.test(t)){logout();return;}
+ alert('Ban gane umarnin ba: "'+raw+'"\nTry: Dashboard, Sales, Products, Inventory, POS, Customers, Reports, Settings, Back.');
+}
+function voiceTest(){
+ const t=prompt('Type a voice command to test:', 'Dashboard');
+ if(t) handleVoice(t);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
+autoLogin();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script></body>
+</html>
